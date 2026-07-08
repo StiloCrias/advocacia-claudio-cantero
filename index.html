@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advocacia Claudio Cantero - Sistema de Gestão</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #1a1a2e;
+  --secondary: #16213e;
+  --accent: #c9a961;
+  --accent-hover: #b8944f;
+  --text: #e4e4e4;
+  --text-dark: #1a1a2e;
+  --card: #0f3460;
+  --success: #4caf50;
+  --danger: #f44336;
+  --warning: #ff9800;
+  --border: #2a2a4a;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  color: var(--text);
+  padding: 20px;
+}
+.container { max-width: 1400px; margin: 0 auto; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px 40px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.header h1 {
+  font-size: 2.2em;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.header p { color: #aaa; font-size: 1.1em; }
+
+/* FILTROS */
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.filter-btn {
+  padding: 12px 28px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  border-radius: 30px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--accent);
+  color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(201,169,97,0.4);
+}
+
+/* PAINEL PRINCIPAL */
+.main-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+@media (max-width: 900px) {
+  .main-panel { grid-template-columns: 1fr; }
+}
+
+/* CARD */
+.card {
+  background: linear-gradient(145deg, var(--secondary), var(--card));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  color: var(--accent);
+  font-size: 1.4em;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card h2 .icon { font-size: 1.2em; }
+
+/* BUSCA */
+.search-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.search-box input {
+  flex: 1;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--text);
+  font-size: 1em;
+  transition: border-color 0.3s;
+}
+.search-box input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.search-box input::placeholder { color: #777; }
+
+.btn {
+  padding: 14px 22px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.btn-search {
+  background: var(--accent);
+  color: var(--primary);
+}
+.btn-search:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.btn-register {
+  background: var(--success);
+  color: white;
+}
+.btn-register:hover { background: #43a047; transform: translateY(-2px); }
+.btn-save {
+  background: var(--accent);
+  color: var(--primary);
+  width: 100%;
+  justify-content: center;
+  padding: 16px;
+  font-size: 1.1em;
+}
+.btn-save:hover { background: var(--accent-hover); }
+.btn-delete {
+  background: var(--danger);
+  color: white;
+  padding: 8px 14px;
+  font-size: 0.85em;
+}
+.btn-delete:hover { background: #d32f2f; }
+.btn-edit {
+  background: var(--warning);
+  color: var(--text-dark);
+  padding: 8px 14px;
+  font-size: 0.85em;
+}
+
+/* RESULTADOS */
+.results {
+  margin-top: 16px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+.results::-webkit-scrollbar { width: 6px; }
+.results::-webkit-scrollbar-track { background: var(--primary); border-radius: 3px; }
+.results::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+.result-item {
+  background: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.result-item:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+.result-item .name {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.1em;
+  margin-bottom: 4px;
+}
+.result-item .info { color: #aaa; font-size: 0.9em; }
+.result-item .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: linear-gradient(145deg, var(--secondary), var(--card));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal h2 {
+  color: var(--accent);
+  margin-bottom: 24px;
+  font-size: 1.5em;
+  text-align: center;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--text);
+  font-size: 1em;
+  transition: border-color 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  justify-content: flex-end;
+}
+.btn-cancel {
+  background: var(--danger);
+  color: white;
+}
+.btn-cancel:hover { background: #d32f2f; }
+
+/* DETALHES */
+.detail-section {
+  background: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 16px;
+}
+.detail-section h3 {
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-size: 1.1em;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+.detail-item {
+  padding: 8px 12px;
+  background: var(--secondary);
+  border-radius: 6px;
+}
+.detail-item .label {
+  font-size: 0.8em;
+  color: #888;
+  text-transform: uppercase;
+}
+.detail-item .value {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 1.05em;
+}
+
+/* STATS */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: linear-gradient(145deg, var(--secondary), var(--card));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-card .number {
+  font-size: 2.5em;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat-card .label {
+  color: #aaa;
+  font-size: 0.95em;
+  margin-top: 4px;
+}
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  font-size: 0.9em;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+.footer strong { color: var(--accent); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 16px 24px;
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  z-index: 2000;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  box-shadow: var(--shadow);
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+@keyframes toastIn { from { transform: translateX(100%); opacity: 0; } }
+@keyframes toastOut { to { transform: translateX(100%); opacity: 0; } }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+}
+.empty-state .icon { font-size: 3em; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <h1>️ Advocacia Claudio Cantero</h1>
+    <p>Sistema de Gestão de Processos e Clientes</p>
+  </div>
+
+  <!-- ESTATÍSTICAS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="number" id="statTotal">0</div>
+      <div class="label">Total de Processos</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" id="statCivel">0</div>
+      <div class="label">Cível</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" id="statTrabalhista">0</div>
+      <div class="label">Trabalhista</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" id="statCriminal">0</div>
+      <div class="label">Criminalista</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" id="statPrevidenciario">0</div>
+      <div class="label">Previdenciário</div>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="todos" onclick="filterCases('todos', this)">📋 Todos</button>
+    <button class="filter-btn" data-filter="civel" onclick="filterCases('civel', this)">️ Cível</button>
+    <button class="filter-btn" data-filter="trabalhista" onclick="filterCases('trabalhista', this)">👷 Trabalhista</button>
+    <button class="filter-btn" data-filter="criminal" onclick="filterCases('criminal', this)">🔒 Criminalista</button>
+    <button class="filter-btn" data-filter="previdenciario" onclick="filterCases('previdenciario', this)">🏛️ Previdenciário</button>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div class="main-panel">
+    <!-- CLIENTE -->
+    <div class="card">
+      <h2><span class="icon">👤</span> Nome do Cliente</h2>
+      <div class="search-box">
+        <input type="text" id="clientSearch" placeholder="Buscar cliente por nome..." onkeyup="searchClient()">
+        <button class="btn btn-search" onclick="searchClient()">🔍</button>
+        <button class="btn btn-register" onclick="openClientModal()">➕ Cadastrar</button>
+      </div>
+      <div class="results" id="clientResults">
+        <div class="empty-state">
+          <div class="icon">👤</div>
+          <p>Nenhum cliente cadastrado ainda.<br>Clique em "Cadastrar" para começar.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTE ADVERSA -->
+    <div class="card">
+      <h2><span class="icon">🏢</span> Parte Adversa</h2>
+      <div class="search-box">
+        <input type="text" id="adverseSearch" placeholder="Buscar parte adversa..." onkeyup="searchAdverse()">
+        <button class="btn btn-search" onclick="searchAdverse()">🔍</button>
+        <button class="btn btn-register" onclick="openAdverseModal()">➕ Cadastrar</button>
+      </div>
+      <div class="results" id="adverseResults">
+        <div class="empty-state">
+          <div class="icon">🏢</div>
+          <p>Nenhuma parte adversa cadastrada.<br>Clique em "Cadastrar" para começar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <strong>Advocacia Claudio Cantero</strong> — Sistema de Gestão Jurídica © 2026
+  </div>
+</div>
+
+<!-- MODAL CADASTRO CLIENTE -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <h2>📝 Cadastrar Novo Cliente / Processo</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome do Cliente *</label>
+        <input type="text" id="f_clientName" placeholder="Nome completo do cliente">
+      </div>
+      <div class="form-group">
+        <label>Área *</label>
+        <select id="f_area">
+          <option value="civel">Cível</option>
+          <option value="trabalhista">Trabalhista</option>
+          <option value="criminal">Criminalista</option>
+          <option value="previdenciario">Previdenciário</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ação</label>
+        <input type="text" id="f_acao" placeholder="Tipo de ação">
+      </div>
+      <div class="form-group">
+        <label>Processo</label>
+        <input type="text" id="f_processo" placeholder="Número do processo">
+      </div>
+      <div class="form-group">
+        <label>Vara</label>
+        <input type="text" id="f_vara" placeholder="Vara judicial">
+      </div>
+      <div class="form-group">
+        <label>Comarca</label>
+        <input type="text" id="f_comarca" placeholder="Comarca">
+      </div>
+      <div class="form-group">
+        <label>Valor da Causa</label>
+        <input type="text" id="f_valor" placeholder="R$ 0,00">
+      </div>
+      <div class="form-group">
+        <label>Data de Contrato</label>
+        <input type="date" id="f_dataContrato">
+      </div>
+      <div class="form-group">
+        <label>Tipo de Contrato</label>
+        <select id="f_tipoContrato">
+          <option value="">Selecione...</option>
+          <option value="Honorários">Honorários</option>
+          <option value="Ad Exitum">Ad Exitum</option>
+          <option value="Fixo">Fixo</option>
+          <option value="Misto">Misto</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Distribuído</label>
+        <input type="date" id="f_distribuido">
+      </div>
+      <div class="form-group">
+        <label>Est. de Honorários</label>
+        <input type="text" id="f_honorarios" placeholder="Status dos honorários">
+      </div>
+      <div class="form-group full">
+        <label>Parte Adversa</label>
+        <input type="text" id="f_parteAdversa" placeholder="Nome da parte adversa">
+      </div>
+      <div class="form-group full">
+        <label>Obs. Parceria / Origem</label>
+        <textarea id="f_obs" placeholder="Observações sobre parceria ou origem do caso"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('clientModal')">❌ Cancelar</button>
+      <button class="btn btn-save" onclick="saveClient()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO PARTE ADVERSA -->
+<div class="modal-overlay" id="adverseModal">
+  <div class="modal">
+    <h2>🏢 Cadastrar Parte Adversa</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome da Parte Adversa *</label>
+        <input type="text" id="f_adverseName" placeholder="Nome completo">
+      </div>
+      <div class="form-group full">
+        <label>CPF/CNPJ</label>
+        <input type="text" id="f_adverseDoc" placeholder="Documento">
+      </div>
+      <div class="form-group full">
+        <label>Endereço</label>
+        <input type="text" id="f_adverseAddress" placeholder="Endereço completo">
+      </div>
+      <div class="form-group full">
+        <label>Telefone</label>
+        <input type="text" id="f_adversePhone" placeholder="Telefone">
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="f_adverseObs" placeholder="Observações adicionais"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('adverseModal')">❌ Cancelar</button>
+      <button class="btn btn-save" onclick="saveAdverse()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALHES -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h2>📋 Detalhes do Processo</h2>
+    <div id="detailContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('detailModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// DADOS
+let clients = JSON.parse(localStorage.getItem('cc_clients') || '[]');
+let adverses = JSON.parse(localStorage.getItem('cc_adverses') || '[]');
+let currentFilter = 'todos';
+let editingId = null;
+
+// SALVAR
+function saveData() {
+  localStorage.setItem('cc_clients', JSON.stringify(clients));
+  localStorage.setItem('cc_adverses', JSON.stringify(adverses));
+  updateStats();
+}
+
+// ESTATÍSTICAS
+function updateStats() {
+  document.getElementById('statTotal').textContent = clients.length;
+  document.getElementById('statCivel').textContent = clients.filter(c => c.area === 'civel').length;
+  document.getElementById('statTrabalhista').textContent = clients.filter(c => c.area === 'trabalhista').length;
+  document.getElementById('statCriminal').textContent = clients.filter(c => c.area === 'criminal').length;
+  document.getElementById('statPrevidenciario').textContent = clients.filter(c => c.area === 'previdenciario').length;
+}
+
+// FILTRO
+function filterCases(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderClients();
+}
+
+// RENDERIZAR CLIENTES
+function renderClients(filtered = null) {
+  const container = document.getElementById('clientResults');
+  const list = filtered || (currentFilter === 'todos' ? clients : clients.filter(c => c.area === currentFilter));
+  
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">👤</div><p>Nenhum cliente encontrado.</p></div>`;
+    return;
+  }
+  
+  container.innerHTML = list.map(c => `
+    <div class="result-item" onclick="showDetail('${c.id}')">
+      <div class="name">${c.name}</div>
+      <div class="info">${getAreaLabel(c.area)} ${c.processo ? '• Proc: ' + c.processo : ''} ${c.vara ? '• ' + c.vara : ''}</div>
+      <div class="actions">
+        <button class="btn btn-edit" onclick="event.stopPropagation(); editClient('${c.id}')">✏️ Editar</button>
+        <button class="btn btn-delete" onclick="event.stopPropagation(); deleteClient('${c.id}')">️ Excluir</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getAreaLabel(area) {
+  const labels = { civel: '⚖️ Cível', trabalhista: '👷 Trabalhista', criminal: '🔒 Criminalista', previdenciario: '🏛️ Previdenciário' };
+  return labels[area] || area;
+}
+
+// BUSCAR CLIENTE
+function searchClient() {
+  const term = document.getElementById('clientSearch').value.toLowerCase().trim();
+  if (!term) { renderClients(); return; }
+  const filtered = clients.filter(c => 
+    c.name.toLowerCase().includes(term) || 
+    (c.processo && c.processo.toLowerCase().includes(term))
+  );
+  renderClients(filtered);
+}
+
+// MODAL CLIENTE
+function openClientModal(id = null) {
+  editingId = id;
+  if (id) {
+    const c = clients.find(x => x.id === id);
+    if (c) {
+      document.getElementById('f_clientName').value = c.name;
+      document.getElementById('f_area').value = c.area;
+      document.getElementById('f_acao').value = c.acao || '';
+      document.getElementById('f_processo').value = c.processo || '';
+      document.getElementById('f_vara').value = c.vara || '';
+      document.getElementById('f_comarca').value = c.comarca || '';
+      document.getElementById('f_valor').value = c.valor || '';
+      document.getElementById('f_dataContrato').value = c.dataContrato || '';
+      document.getElementById('f_tipoContrato').value = c.tipoContrato || '';
+      document.getElementById('f_distribuido').value = c.distribuido || '';
+      document.getElementById('f_honorarios').value = c.honorarios || '';
+      document.getElementById('f_parteAdversa').value = c.parteAdversa || '';
+      document.getElementById('f_obs').value = c.obs || '';
+    }
+  } else {
+    clearClientForm();
+  }
+  document.getElementById('clientModal').classList.add('active');
+}
+
+function clearClientForm() {
+  ['f_clientName','f_acao','f_processo','f_vara','f_comarca','f_valor','f_dataContrato','f_tipoContrato','f_distribuido','f_honorarios','f_parteAdversa','f_obs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f_area').value = 'civel';
+}
+
+function saveClient() {
+  const name = document.getElementById('f_clientName').value.trim();
+  if (!name) { showToast('Preencha o nome do cliente!', 'error'); return; }
+  
+  const data = {
+    id: editingId || Date.now().toString(),
+    name,
+    area: document.getElementById('f_area').value,
+    acao: document.getElementById('f_acao').value.trim(),
+    processo: document.getElementById('f_processo').value.trim(),
+    vara: document.getElementById('f_vara').value.trim(),
+    comarca: document.getElementById('f_comarca').value.trim(),
+    valor: document.getElementById('f_valor').value.trim(),
+    dataContrato: document.getElementById('f_dataContrato').value,
+    tipoContrato: document.getElementById('f_tipoContrato').value,
+    distribuido: document.getElementById('f_distribuido').value,
+    honorarios: document.getElementById('f_honorarios').value.trim(),
+    parteAdversa: document.getElementById('f_parteAdversa').value.trim(),
+    obs: document.getElementById('f_obs').value.trim(),
+    createdAt: editingId ? (clients.find(c => c.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString()
+  };
+  
+  if (editingId) {
+    const idx = clients.findIndex(c => c.id === editingId);
+    if (idx >= 0) clients[idx] = data;
+  } else {
+    clients.push(data);
+  }
+  
+  saveData();
+  renderClients();
+  closeModal('clientModal');
+  showToast(editingId ? 'Cliente atualizado com sucesso!' : 'Cliente cadastrado com sucesso!', 'success');
+  editingId = null;
+}
+
+function editClient(id) { openClientModal(id); }
+
+function deleteClient(id) {
+  if (confirm('Tem certeza que deseja excluir este cliente?')) {
+    clients = clients.filter(c => c.id !== id);
+    saveData();
+    renderClients();
+    showToast('Cliente excluído!', 'success');
+  }
+}
+
+// PARTE ADVERSA
+function openAdverseModal() {
+  ['f_adverseName','f_adverseDoc','f_adverseAddress','f_adversePhone','f_adverseObs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('adverseModal').classList.add('active');
+}
+
+function saveAdverse() {
+  const name = document.getElementById('f_adverseName').value.trim();
+  if (!name) { showToast('Preencha o nome da parte adversa!', 'error'); return; }
+  
+  adverses.push({
+    id: Date.now().toString(),
+    name,
+    doc: document.getElementById('f_adverseDoc').value.trim(),
+    address: document.getElementById('f_adverseAddress').value.trim(),
+    phone: document.getElementById('f_adversePhone').value.trim(),
+    obs: document.getElementById('f_adverseObs').value.trim()
+  });
+  
+  saveData();
+  renderAdverses();
+  closeModal('adverseModal');
+  showToast('Parte adversa cadastrada com sucesso!', 'success');
+}
+
+function searchAdverse() {
+  const term = document.getElementById('adverseSearch').value.toLowerCase().trim();
+  const container = document.getElementById('adverseResults');
+  if (!term) { renderAdverses(); return; }
+  const filtered = adverses.filter(a => a.name.toLowerCase().includes(term));
+  
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon"></div><p>Nenhuma parte adversa encontrada.</p></div>`;
+    return;
+  }
+  container.innerHTML = filtered.map(a => `
+    <div class="result-item">
+      <div class="name">${a.name}</div>
+      <div class="info">${a.doc ? 'Doc: ' + a.doc : ''} ${a.phone ? '• Tel: ' + a.phone : ''}</div>
+      <div class="actions">
+        <button class="btn btn-delete" onclick="deleteAdverse('${a.id}')">🗑️ Excluir</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdverses() {
+  const container = document.getElementById('adverseResults');
+  if (adverses.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🏢</div><p>Nenhuma parte adversa cadastrada.</p></div>`;
+    return;
+  }
+  container.innerHTML = adverses.map(a => `
+    <div class="result-item">
+      <div class="name">${a.name}</div>
+      <div class="info">${a.doc ? 'Doc: ' + a.doc : ''} ${a.phone ? '• Tel: ' + a.phone : ''}</div>
+      <div class="actions">
+        <button class="btn btn-delete" onclick="deleteAdverse('${a.id}')">🗑️ Excluir</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteAdverse(id) {
+  if (confirm('Excluir esta parte adversa?')) {
+    adverses = adverses.filter(a => a.id !== id);
+    saveData();
+    renderAdverses();
+    showToast('Parte adversa excluída!', 'success');
+  }
+}
+
+// DETALHES
+function showDetail(id) {
+  const c = clients.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-section">
+      <h3>👤 ${c.name}</h3>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="label">Área</div><div class="value">${getAreaLabel(c.area)}</div></div>
+        <div class="detail-item"><div class="label">Ação</div><div class="value">${c.acao || '—'}</div></div>
+        <div class="detail-item"><div class="label">Processo</div><div class="value">${c.processo || '—'}</div></div>
+        <div class="detail-item"><div class="label">Vara</div><div class="value">${c.vara || '—'}</div></div>
+        <div class="detail-item"><div class="label">Comarca</div><div class="value">${c.comarca || '—'}</div></div>
+        <div class="detail-item"><div class="label">Valor da Causa</div><div class="value">${c.valor || '—'}</div></div>
+        <div class="detail-item"><div class="label">Data de Contrato</div><div class="value">${c.dataContrato ? formatDate(c.dataContrato) : '—'}</div></div>
+        <div class="detail-item"><div class="label">Tipo de Contrato</div><div class="value">${c.tipoContrato || '—'}</div></div>
+        <div class="detail-item"><div class="label">Distribuído</div><div class="value">${c.distribuido ? formatDate(c.distribuido) : '—'}</div></div>
+        <div class="detail-item"><div class="label">Est. Honorários</div><div class="value">${c.honorarios || '—'}</div></div>
+        <div class="detail-item"><div class="label">Parte Adversa</div><div class="value">${c.parteAdversa || '—'}</div></div>
+        <div class="detail-item"><div class="label">Criado em</div><div class="value">${formatDate(c.createdAt?.split('T')[0]) || '—'}</div></div>
+      </div>
+    </div>
+    ${c.obs ? `<div class="detail-section"><h3> Observações</h3><p>${c.obs}</p></div>` : ''}
+  `;
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+}
+
+// MODAL
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  editingId = null;
+}
+
+// TOAST
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// FECHAR MODAL AO CLICAR FORA
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      overlay.classList.remove('active');
+      editingId = null;
+    }
+  });
+});
+
+// INIT
+renderClients();
+renderAdverses();
+updateStats();
+</script>
+
+</body>
+</html>
